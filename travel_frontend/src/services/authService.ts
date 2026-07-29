@@ -130,6 +130,13 @@ class AuthService {
     });
   }
 
+  async changePassword(passwordData: any): Promise<any> {
+    return this.makeRequest<any>('/auth/change-password/', {
+      method: 'POST',
+      body: JSON.stringify(passwordData),
+    });
+  }
+
   isAuthenticated(): boolean {
     return !!this.token;
   }

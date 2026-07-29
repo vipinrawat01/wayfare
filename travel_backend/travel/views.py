@@ -10,7 +10,7 @@ from .serializers import (
     UserRegistrationSerializer, UserLoginSerializer, UserProfileSerializer,
     TripSerializer, TripCreateSerializer, TripItemSerializer, TripItemCreateSerializer,
     UserPreferenceSerializer,
-    TripUpdateSerializer
+    TripUpdateSerializer, ChangePasswordSerializer
 )
 import os
 import requests
@@ -71,6 +71,20 @@ def logout_user(request):
         return Response({'message': 'Logout successful'}, status=status.HTTP_200_OK)
     except:
         return Response({'message': 'Logout successful'}, status=status.HTTP_200_OK)
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def change_password(request):
+    """Change user password"""
+    serializer = ChangePasswordSerializer(data=request.data)
+    if serializer.is_valid():
+        user = request.user
+        if not user.check_password(serializer.validated_data['old_password']):
+            return Response({"old_password": ["Wrong password."]}, status=status.HTTP_400_BAD_REQUEST)
+        user.set_password(serializer.validated_data['new_password'])
+        user.save()
+        return Response({"message": "Password updated successfully"}, status=status.HTTP_200_OK)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 # User Profile Views
 @api_view(['GET', 'PUT'])

@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Eye, EyeOff, User, Mail, LogOut, Phone } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { authService } from '../services/authService';
 
 const ProfilePage: React.FC = () => {
   const { user, updateUserProfile, logout } = useAuth();
@@ -56,6 +57,18 @@ const ProfilePage: React.FC = () => {
     setIsLoading(true);
 
     try {
+      if (profileData.newPassword) {
+        if (!profileData.currentPassword) {
+          setError('Current password is required to change password');
+          setIsLoading(false);
+          return;
+        }
+        await authService.changePassword({
+          old_password: profileData.currentPassword,
+          new_password: profileData.newPassword,
+        });
+      }
+
       await updateUserProfile({
         first_name: profileData.first_name,
         last_name: profileData.last_name,
