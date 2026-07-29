@@ -1,0 +1,189 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Minimal emerald travel palette */
+    --background: 150 20% 98%;
+    --foreground: 160 20% 10%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 160 20% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 160 20% 10%;
+
+    /* Emerald primary */
+    --primary: 152 55% 32%;
+    --primary-foreground: 150 40% 98%;
+
+    /* Deep ink secondary */
+    --secondary: 160 25% 13%;
+    --secondary-foreground: 150 40% 98%;
+
+    --muted: 150 14% 93%;
+    --muted-foreground: 155 8% 42%;
+
+    --accent: 152 40% 94%;
+    --accent-foreground: 152 55% 22%;
+
+    --destructive: 5 72% 46%;
+    --destructive-foreground: 150 40% 98%;
+
+    --border: 150 14% 88%;
+    --input: 150 14% 88%;
+    --ring: 152 55% 32%;
+
+    --radius: 0.5rem;
+
+    /* Supporting accents used sparingly across pages */
+    --sand: 38 45% 90%;
+    --sand-foreground: 25 30% 24%;
+    --moss: 160 25% 13%;
+    --moss-foreground: 150 40% 98%;
+    --gold: 42 65% 55%;
+
+    /* Legacy aliases kept for components not yet migrated off the old token names */
+    --background-secondary: 150 18% 96%;
+    --background-tertiary: 152 20% 93%;
+    --foreground-secondary: 155 12% 30%;
+    --foreground-muted: 155 8% 46%;
+    --card-secondary: 150 18% 96%;
+    --ai-primary: 152 55% 32%;
+    --ai-secondary: 152 45% 26%;
+    --ai-tertiary: 152 35% 20%;
+    --ai-success: 152 55% 32%;
+    --ai-warning: 38 92% 50%;
+    --ai-danger: 0 72% 51%;
+    --hover: 150 14% 93%;
+    --active: 150 14% 89%;
+  }
+
+  .dark {
+    --background: 160 20% 7%;
+    --foreground: 150 20% 94%;
+
+    --card: 160 16% 10%;
+    --card-foreground: 150 20% 94%;
+
+    --popover: 160 16% 10%;
+    --popover-foreground: 150 20% 94%;
+
+    --primary: 152 50% 45%;
+    --primary-foreground: 160 20% 8%;
+
+    --secondary: 150 18% 88%;
+    --secondary-foreground: 160 20% 10%;
+
+    --muted: 160 12% 15%;
+    --muted-foreground: 150 10% 65%;
+
+    --accent: 160 14% 16%;
+    --accent-foreground: 150 20% 94%;
+
+    --destructive: 5 68% 52%;
+    --destructive-foreground: 150 20% 94%;
+
+    --border: 160 12% 19%;
+    --input: 160 12% 19%;
+    --ring: 152 50% 45%;
+
+    --sand: 25 18% 20%;
+    --sand-foreground: 36 25% 90%;
+    --moss: 150 18% 88%;
+    --moss-foreground: 160 20% 10%;
+    --gold: 42 60% 60%;
+
+    --background-secondary: 160 16% 10%;
+    --background-tertiary: 160 14% 13%;
+    --foreground-secondary: 150 14% 80%;
+    --foreground-muted: 150 10% 65%;
+    --card-secondary: 160 14% 13%;
+    --ai-primary: 152 50% 45%;
+    --ai-secondary: 152 45% 52%;
+    --ai-tertiary: 152 40% 60%;
+    --ai-success: 152 50% 45%;
+    --ai-warning: 38 85% 55%;
+    --ai-danger: 0 68% 58%;
+    --hover: 160 12% 15%;
+    --active: 160 12% 19%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+  }
+
+  /* Hide scrollbar for webkit browsers */
+  ::-webkit-scrollbar {
+    width: 0px;
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: transparent;
+  }
+
+  html {
+    scrollbar-width: none;
+  }
+
+  body {
+    overflow-y: scroll;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@layer components {
+  /* Compatibility layer: legacy pages built against the pre-redesign
+     utility classes render correctly against the current tokens
+     instead of unstyled. New pages should use shadcn primitives
+     (Button, Card, etc.) directly rather than these classes. */
+  .glass-card {
+    @apply rounded-2xl border border-border/70 bg-card text-card-foreground shadow-card;
+  }
+
+  .ai-button-primary {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium h-10 px-5 py-2 bg-primary text-primary-foreground shadow-soft transition-all duration-200 hover:bg-primary/90 hover:-translate-y-0.5 hover:shadow-card disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .ai-button-secondary {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium h-10 px-5 py-2 border border-input bg-background transition-all duration-200 hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .interactive-hover {
+    @apply hover:shadow-lift hover:-translate-y-0.5 transition-all duration-300;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .text-hero {
+    @apply font-display font-semibold tracking-tight text-foreground;
+  }
+}
