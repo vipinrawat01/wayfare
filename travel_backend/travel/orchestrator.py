@@ -198,11 +198,13 @@ def build_multi_agent_itinerary(request, trip_id):
     
     for hub in hubs:
         c = hub['city']
+        print(f"[orchestrator] Local Research for hub: {c}")
         from .views import _geoapify_geocode
         geo = _geoapify_geocode(c, geoapify_key) or {}
         lat = geo.get('lat')
         lon = geo.get('lon')
         if lat and lon:
+            print(f"[orchestrator] Geocoded {c} to lat={lat}, lon={lon}. Fetching places...")
             a_res = _geoapify_places(lat, lon, 'tourism.sights,tourism.attraction,entertainment', geoapify_key, name=c) or {}
             r_res = _geoapify_places(lat, lon, 'catering.restaurant,catering.cafe', geoapify_key, name=c) or {}
             
@@ -221,13 +223,16 @@ def build_multi_agent_itinerary(request, trip_id):
                  'price': 0}
                 for feat in r_res.get('features', []) if feat.get('properties', {}).get('name')
             ]
+            print(f"[orchestrator] Found {len(hub['attractions'])} attractions and {len(hub['restaurants'])} restaurants for {c}.")
         else:
+            print(f"[orchestrator] WARNING: Geocode failed for {c}. No lat/lon found.")
             hub['attractions'] = []
             hub['restaurants'] = []
         
         # Events
         hub['events'] = []
         try:
+            print(f"[orchestrator] Fetching events for {c}...")
             rf = RequestFactory()
             req = rf.get('/api/events/search/', {
                 'destination': c,
@@ -238,9 +243,13 @@ def build_multi_agent_itinerary(request, trip_id):
             resp = search_events(req)
             data = getattr(resp, 'data', None) or {}
             if isinstance(data, dict) and data.get('success'):
-                hub['events'] = data.get('data', {}).get('events', [])[:10]
+                events_list = data.get('data', {}).get('events', [])[:10]
+                hub['events'] = events_list
+                print(f"[orchestrator] Found {len(events_list)} events for {c}.")
+            else:
+                print(f"[orchestrator] Event search for {c} returned no success flag.")
         except Exception as e:
-            logger.warning(f"Events fetch failed for {c}: {e}")
+            print(f"[orchestrator] ERROR: Events fetch failed for {c}: {e}")
 
     # ---------------------------------------------------------
     # Persist the generated items to database
@@ -285,10 +294,11 @@ def build_multi_agent_itinerary(request, trip_id):
         f"2) Do not repeat the same place.\n"
         f"3) Group activities logically by location to minimize travel distance.\n"
         f"4) When changing hubs, add a 'transport' or 'flight' activity to represent the travel.\n"
-        f"5) IMPORTANT: On Day 1, add an 'Arrive' flight activity if outbound_flight is provided. On the final day, add a 'Depart' flight activity if inbound_flight is provided. Use their specific prices and airlines.\n"
+        f"5) CRITICAL: On Day 1, add an 'Arrive' flight activity if outbound_flight is provided, AND add a 'hotel' activity for Check-in. On the final day, add a 'Depart' flight activity if inbound_flight is provided, AND a 'hotel' activity for Check-out.\n"
         f"6) IMPORTANT: All output must be translated to English.\n"
-        f"7) IMPORTANT: You must generate EXACTLY {num_days} days of plans, from Day 1 to Day {num_days}. Do not skip any days.\n"
-        f"8) Return STRICT JSON with key 'day_plans' matching this structure exactly:\n"
+        f"7) CRITICAL: You must generate EXACTLY {num_days} days of plans, from Day 1 to Day {num_days}. Do not skip any days.\n"
+        f"8) CRITICAL: EVERY single day MUST have at least 3-4 activities. NEVER leave the 'activities' array empty. Fill gaps with meals, leisure, or local exploration.\n"
+        f"9) Return STRICT JSON with key 'day_plans' matching this structure exactly:\n"
         f"{{ \"day_plans\": [ {{ \"date\": \"Month DD, YYYY\", \"day_number\": 1, \"activities\": [ {{ \"time\": \"09:00 - 10:00\", \"type\": \"flight|hotel|attraction|meal|transport|event\", \"title\": \"string\", \"location\": \"string\", \"duration\": \"1.0\", \"cost\": 0, \"notes\": \"string\" }} ], \"total_cost\": 0, \"walking_distance\": \"-\", \"weather\": \"\" }} ] }}"
     )
     
